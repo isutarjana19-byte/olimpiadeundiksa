@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hindu Knowledge Challenge — Olimpiade Pendidikan Agama Hindu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Cinzel for subtle sacred/cosmic titles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js for synthesized sound effects (no external audio files) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    :root {
+      --cosmic-bg-1: #07091a;
+      --cosmic-bg-2: #121033;
+      --cosmic-bg-3: #1e1242;
+      --gold-accent: #f5b942;
+      --orange-accent: #f97316;
+      --purple-accent: #8b5cf6;
+      --blue-accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d1649 0%, #0d0e26 52%, #060714 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .font-sacred {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    /* Subtle starfield & cosmic glow */
+    .cosmic-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(139, 92, 246, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(245, 185, 66, 0.11) 0%, transparent 45%);
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 9999px;
+      background: #ffffff;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      opacity: var(--op, 0.5);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--op, 0.35); transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(244, 63, 94, 0);
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mandala-spin {
+      animation: slowSpin 48s linear infinite;
+      transform-origin: center;
+    }
+
+    .mandala-spin-reverse {
+      animation: slowSpin 72s linear infinite reverse;
+      transform-origin: center;
+    }
+
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .urgent-timer {
+      animation: pulseUrgent 0.9s ease-in-out infinite;
+    }
+
+    .anim-wrong {
+      animation: shakeWrong 0.42s ease-in-out;
+    }
+
+    .anim-correct {
+      animation: popCorrect 0.38s ease-out;
+    }
+
+    .screen-enter {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Glass & Cosmic Card Styling */
+    .glass-card {
+      background: linear-gradient(165deg, rgba(23, 27, 62, 0.88) 0%, rgba(13, 16, 40, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 185, 66, 0.22);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Tactile Quiz Option Buttons */
+    .option-btn {
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b942 0%, #f97316 100%);
+      color: #0b0d1e;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(249, 115, 22, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-gold:active {
+      transform: translateY(1px);
+    }
+
+    /* Custom Scrollbar for Review List */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 185, 66, 0.65);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
+  <!-- Cosmic Starfield & Ambient Glow Background -->
+  <div id="cosmicBackdrop" class="cosmic-backdrop" aria-hidden="true"></div>
+
+  <!-- Main Portrait 9:16 Centered App Shell -->
+  <div class="relative z-10 min-h-[100dvh] w-full flex flex-col items-center justify-center px-3 py-4 sm:py-6">
+    <main class="w-full max-w-[440px] min-h-[700px] sm:min-h-[760px] glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+
+      <!-- Top Utility Bar: Audio Toggle & Brand Pill -->
+      <header class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <button
+          id="btnHomeQuick"
+          type="button"
+          title="Kembali ke Beranda"
+          class="flex items-center gap-2 text-left group focus:outline-none rounded-xl p-1 -ml-1 hover:bg-white/5 transition"
+        >
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400/25 to-purple-500/25 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm shadow-inner">
+            ॐ
+          </span>
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-amber-300/90 font-semibold leading-none">Olimpiade PAH • SMA</span>
+            <span class="block text-xs font-bold text-slate-100 group-hover:text-amber-200 transition leading-tight mt-0.5">Hindu Knowledge Challenge</span>
+          </div>
+        </button>
+
+        <button
+          id="btnSoundToggle"
+          type="button"
+          aria-label="Aktifkan atau matikan efek suara"
+          class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition shrink-0"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden xs:inline sm:inline">Suara</span>
+        </button>
+      </header>
+
+      <!-- Inline Notification Banner (replaces alert/confirm) -->
+      <div id="toastBanner" class="hidden mt-3 px-3.5 py-2.5 rounded-2xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition" role="status">
+        <span id="toastMessage"></span>
+        <button id="toastClose" type="button" class="text-white/70 hover:text-white font-bold px-1.5" aria-label="Tutup pesan">✕</button>
+      </div>
+
+      <!-- ==================== SCREEN 1: LANDING / BERANDA ==================== -->
+      <section id="screenLanding" class="screen-enter flex-1 flex flex-col justify-between py-4 gap-4">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200 text-[11px] font-semibold tracking-wide uppercase">
+            <span>✦</span> Bhuana Agung &amp; Bhuana Alit <span>✦</span>
+          </div>
+          <h1 class="font-sacred text-2xl sm:text-3xl font-extrabold tracking-wide leading-tight bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">
+            HINDU KNOWLEDGE CHALLENGE
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300/90 max-w-[360px] mx-auto leading-relaxed">
+            Latihan kuis kompetitif Olimpiade Pendidikan Agama Hindu jenjang SMA dengan 30 soal terkurasi.
+          </p>
+        </div>
+
+        <!-- Bhuana Agung Cosmic & Mandala SVG Illustration -->
+        <div class="relative mx-auto w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center float-slow" aria-label="Ilustrasi Kosmik Bhuana Agung dan Mandala">
+          <svg viewBox="0 0 280 280" class="w-full h-full drop-shadow-[0_0_24px_rgba(139,92,246,0.35)]">
+            <defs>
+              <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff7cc" />
+                <stop offset="45%" stop-color="#f5b942" />
+                <stop offset="85%" stop-color="#ea580c" />
+                <stop offset="100%" stop-color="#9a3412" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="orbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#a855f7" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#f5b942" stop-opacity="0.75" />
+              </linearGradient>
+            </defs>
+
+            <!-- Outer Mandala Ring -->
+            <g class="mandala-spin">
+              <circle cx="140" cy="140" r="126" fill="none" stroke="url(#orbitGrad1)" stroke-width="1.5" stroke-dasharray="6 5" />
+              <circle cx="140" cy="140" r="112" fill="none" stroke="#f5b942" stroke-opacity="0.25" stroke-width="1" />
+              <!-- 12 Sacred Petals -->
+              <g stroke="#f5b942" stroke-opacity="0.45" stroke-width="1.2" fill="rgba(245, 185, 66, 0.05)">
+                <ellipse cx="140" cy="24" rx="8" ry="15" />
+                <ellipse cx="140" cy="256" rx="8" ry="15" />
+                <ellipse cx="24" cy="140" rx="15" ry="8" />
+                <ellipse cx="256" cy="140" rx="15" ry="8" />
+                <ellipse cx="58" cy="58" rx="11" ry="11" transform="rotate(45 58 58)" />
+                <ellipse cx="222" cy="58" rx="11" ry="11" transform="rotate(-45 222 58)" />
+                <ellipse cx="58" cy="222" rx="11" ry="11" transform="rotate(-45 58 222)" />
+                <ellipse cx="222" cy="222" rx="11" ry="11" transform="rotate(45 222 222)" />
+              </g>
+              <!-- Orbiting Planets -->
+              <circle cx="266" cy="140" r="6" fill="#38bdf8" />
+              <circle cx="14" cy="140" r="5" fill="#c084fc" />
+              <circle cx="140" cy="14" r="5.5" fill="#fb923c" />
+            </g>
+
+            <!-- Inner Counter-Rotating Mandala -->
+            <g class="mandala-spin-reverse">
+              <polygon points="140,56 213,182 67,182" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2" />
+              <polygon points="140,224 213,98 67,98" fill="none" stroke="#f5b942" stroke-opacity="0.32" stroke-width="1.2" />
+              <circle cx="140" cy="140" r="78" fill="none" stroke="#8b5cf6" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 6" />
+            </g>
+
+            <!-- Luminous Core -->
+            <circle cx="140" cy="140" r="46" fill="url(#sunCore)" />
+            <circle cx="140" cy="140" r="28" fill="#171436" stroke="#f5b942" stroke-width="2" />
+            <text x="140" y="149" text-anchor="middle" fill="#fde68a" font-size="24" font-family="serif">ॐ</text>
+          </svg>
+        </div>
+
+        <!-- Game Specs & Rules Summary -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-amber-300">30</div>
+            <div class="text-[11px] text-slate-300">Soal Pilihan</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-sky-300">20 dtk</div>
+            <div class="text-[11px] text-slate-300">Waktu / Soal</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-purple-300">3.000</div>
+            <div class="text-[11px] text-slate-300">Skor Maksimal</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/55 border border-white/10 p-3 text-xs text-slate-300 space-y-1.5">
+          <div class="font-semibold text-amber-300 flex items-center gap-1.5">
+            <span>📜</span> Aturan Singkat Permainan
+          </div>
+          <ul class="space-y-1 text-[11px] sm:text-xs text-slate-300/95 leading-snug list-disc list-inside">
+            <li>Cakupan: Proses penciptaan Bhuana Agung serta Bhuana Alit (Eka/Dwi/Tri Pramana, Panca Budindria &amp; Karmendria, Panca Maya Kosa, dan Sad Kosa).</li>
+            <li>Benar = <strong>+100 poin</strong>, salah atau waktu habis = <strong>0 poin</strong> (tanpa minus).</li>
+            <li>Urutan soal serta posisi opsi A, B, C, D diacak setiap sesi.</li>
+          </ul>
+        </div>
+
+        <button
+          id="btnGoIdentity"
+          type="button"
+          class="btn-gold w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>MULAI BERMAIN</span>
+          <span>➔</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 2: IDENTITAS PEMAIN ==================== -->
+      <section id="screenIdentity" class="hidden flex-1 flex flex-col justify-between py-4 gap-4">
+        <div class="space-y-4">
+          <div class="text-center space-y-1">
+            <span class="text-[11px] uppercase tracking-widest text-sky-300 font-semibold">Registrasi Peserta</span>
+            <h2 class="font-sacred text-xl sm:text-2xl font-bold text-white">Identitas Peserta</h2>
+            <p class="text-xs text-slate-300">Lengkapi data diri sebelum memulai latihan olimpiade.</p>
+          </div>
+
+          <form id="identityForm" class="space-y-3.5 mt-2" novalidate>
+            <div>
+              <label for="inputNama" class="block text-xs font-semibold text-amber-200 mb-1.5">
+                Nama Lengkap <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="inputNama"
+                type="text"
+                placeholder="Contoh: Komang Ayu Pramesti"
+                autocomplete="name"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/15 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="inputKelas" class="block text-xs font-semibold text-amber-200 mb-1.5">
+                Kelas <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="inputKelas"
+                type="text"
+                placeholder="Contoh: XI MIPA 2 / XII-A"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/15 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="inputSekolah" class="block text-xs font-semibold text-amber-200 mb-1.5">
+                Asal Sekolah <span class="text-rose-400">*</span>
+              </label>
+              <input
+                id="inputSekolah"
+                type="text"
+                placeholder="Contoh: SMAN 1 Gianyar"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/15 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+          </form>
+
+          <div class="rounded-2xl bg-purple-500/10 border border-purple-400/25 p-3 text-[11px] sm:text-xs text-purple-100/90 leading-relaxed">
+            💡 <strong>Tips Olimpiade:</strong> Perhatikan kata kunci seperti <em>urutan lapisan</em>, <em>unsur halus/kasar</em>, dan <em>tokoh/karakteristik</em> pada setiap butir soal.
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <button
+            id="btnStartQuiz"
+            type="button"
+            class="btn-gold w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>MULAI KUIS</span>
+            <span>✦</span>
+          </button>
+          <button
+            id="btnBackToLanding"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 transition cursor-pointer"
+          >
+            ← Kembali ke Beranda
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: PERMAINAN KUIS ==================== -->
+      <section id="screenQuiz" class="hidden flex-1 flex flex-col justify-between py-3 gap-3">
+        <!-- Top Status Bar: Question Counter, Score & Timer -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-amber-200">
+              Soal <span id="qNumber">1</span>/30
+            </div>
+
+            <div class="px-3 py-1 rounded-xl bg-purple-500/20 border border-purple-400/30 text-xs font-bold text-purple-200">
+              Skor: <span id="qScore">0</span>
+            </div>
+
+            <div
+              id="timerBadge"
+              class="px-3 py-1 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs sm:text-sm font-extrabold text-sky-200 flex items-center gap-1 tabular-nums"
+            >
+              <span>⏱</span>
+              <span id="qTimer">20</span>s
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-white/10">
+            <div
+              id="qProgressBar"
+              class="h-full bg-gradient-to-r from-sky-400 via-purple-500 to-amber-400 transition-all duration-300"
+              style="width: 3.33%;"
+            ></div>
+          </div>
+
+          <!-- Topic Tag -->
+          <div class="flex items-center justify-between text-[11px] text-slate-300/90 pt-0.5">
+            <span id="qTopicTag" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25 font-semibold">
+              Topik
+            </span>
+            <span id="qPlayerMini" class="truncate max-w-[175px] text-slate-400"></span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="questionCard" class="rounded-2xl bg-slate-950/65 border border-white/12 p-3.5 sm:p-4">
+          <p id="qText" class="text-sm sm:text-[15px] font-semibold text-white leading-relaxed">
+            Memuat pertanyaan...
+          </p>
+        </div>
+
+        <!-- 4 Option Buttons (A, B, C, D) -->
+        <div id="optionsContainer" class="grid grid-cols-1 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Post-Answer Feedback & Explanation Drawer -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-3 sm:p-3.5 border space-y-2 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span id="feedbackTitle" class="text-xs sm:text-sm font-extrabold"></span>
+            <span id="feedbackPoints" class="text-xs font-bold px-2 py-0.5 rounded-lg"></span>
+          </div>
+          <p id="feedbackExplanation" class="text-xs text-slate-200 leading-relaxed"></p>
+          <button
+            id="btnNextQuestion"
+            type="button"
+            class="btn-gold w-full py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2 cursor-pointer mt-1"
+          >
+            <span id="btnNextLabel">LANJUT</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: HASIL AKHIR ==================== -->
+      <section id="screenResult" class="hidden flex-1 flex flex-col justify-between py-4 gap-3.5">
+        <div class="text-center space-y-1">
+          <span class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">Rekapitulasi Olimpiade</span>
+          <h2 class="font-sacred text-2xl font-extrabold text-white">Hasil Akhir</h2>
+          <p id="resIdentity" class="text-xs text-slate-300 font-medium"></p>
+        </div>
+
+        <!-- Main Score & Predikat Hero Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-purple-600/25 via-indigo-900/40 to-amber-500/20 border border-amber-400/35 p-4 text-center space-y-2">
+          <div class="text-xs text-slate-300 uppercase tracking-wider font-semibold">Total Skor</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-amber-300 tabular-nums">
+            <span id="resScore">0</span> <span class="text-sm font-semibold text-slate-300">/ 3.000</span>
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <span id="resPercentBadge" class="px-3 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs font-bold">
+              0%
+            </span>
+            <span id="resPredikatBadge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
+              Predikat
+            </span>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Grid -->
+        <div class="grid grid-cols-2 gap-2.5 text-center">
+          <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3">
+            <div id="resCorrect" class="text-xl font-extrabold text-emerald-300 tabular-nums">0</div>
+            <div class="text-[11px] text-emerald-100/80 font-medium">Jawaban Benar</div>
+          </div>
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3">
+            <div id="resWrong" class="text-xl font-extrabold text-rose-300 tabular-nums">0</div>
+            <div class="text-[11px] text-rose-100/80 font-medium">Jawaban Salah</div>
+          </div>
+          <div class="rounded-2xl bg-slate-500/15 border border-slate-400/30 p-3">
+            <div id="resUnanswered" class="text-xl font-extrabold text-slate-200 tabular-nums">0</div>
+            <div class="text-[11px] text-slate-300 font-medium">Tidak Dijawab</div>
+          </div>
+          <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 p-3">
+            <div id="resTime" class="text-xl font-extrabold text-sky-300 tabular-nums">00:00</div>
+            <div class="text-[11px] text-sky-100/80 font-medium">Total Waktu</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-1">
+          <button
+            id="btnViewReview"
+            type="button"
+            class="btn-gold w-full py-3 px-4 rounded-2xl font-extrabold text-xs sm:text-sm tracking-wide uppercase cursor-pointer"
+          >
+            LIHAT PEMBAHASAN (30 SOAL)
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="btnReplay"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-xs font-bold text-purple-100 transition cursor-pointer"
+            >
+              ULANGI PERMAINAN
+            </button>
+            <button
+              id="btnMainMenu"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200 transition cursor-pointer"
+            >
+              KEMBALI KE MENU UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: PEMBAHASAN & EVALUASI ==================== -->
+      <section id="screenReview" class="hidden flex-1 flex flex-col justify-between py-3 gap-3 max-h-[680px]">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Evaluasi Lengkap</span>
+            <h2 class="font-sacred text-lg sm:text-xl font-bold text-white leading-tight">Pembahasan 30 Soal</h2>
+          </div>
+          <button
+            id="btnBackToResult"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 transition cursor-pointer shrink-0"
+          >
+            ← Hasil
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Benar
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Salah
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-500/20 border border-slate-400/35 text-slate-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Tidak Dijawab
+          </span>
+        </div>
+
+        <!-- Scrollable Review Cards Container -->
+        <div id="reviewList" class="flex-1 overflow-y-auto pr-1 space-y-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="pt-2 border-t border-white/10 flex gap-2">
+          <button
+            id="btnReviewReplay"
+            type="button"
+            class="btn-gold flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wide cursor-pointer"
+          >
+            ULANGI PERMAINAN
+          </button>
+          <button
+            id="btnReviewHome"
+            type="button"
+            class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-xs text-slate-200 uppercase cursor-pointer"
+          >
+            MENU UTAMA
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * HINDU KNOWLEDGE CHALLENGE — 30 SOAL OLIMPIADE PENDIDIKAN AGAMA HINDU (SMA)
+     * Sumber Materi: Buku Teks Pendidikan Agama Hindu dan Budi Pekerti (Kemendikdasmen)
+     * Cakupan:
+     * A. Proses Penciptaan Bhuana Agung (7 soal)
+     * B. Eka Pramana, Dwi Pramana, dan Tri Pramana (6 soal)
+     * C. Panca Budindria dan Panca Karmendria (6 soal)
+     * D. Panca Maya Kosa (5 soal)
+     * E. Sad Kosa (6 soal)
+     * Total = 30 soal unik, tanpa duplikasi.
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      // ==================== A. PROSES PENCIPTAAN BHUANA AGUNG (7 SOAL) ====================
+      {
+        id: 1,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Dalam ajaran penciptaan alam semesta (Bhuana Agung) menurut buku teks Pendidikan Agama Hindu, masa ketika alam semesta diciptakan dan mengada disebut...",
+        options: [
+          "Srsti",
+          "Pralaya",
+          "Samadhi",
+          "Tapa"
+        ],
+        answer: "Srsti",
+        explanation: "Dalam kosmologi Hindu, masa penciptaan atau mengadanya alam semesta disebut Srsti, sedangkan masa peleburan atau kembalinya alam semesta disebut Pralaya."
+      },
+      {
+        id: 2,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Proses penciptaan Bhuana Agung oleh Ida Sang Hyang Widhi Wasa berlangsung secara bertahap dan berjenjang, yaitu dari keadaan...",
+        options: [
+          "Sangat halus/gaib (niskala) berevolusi menjadi semakin kasar/nyata (sekala)",
+          "Sangat kasar/padat terurai langsung menjadi kekosongan mutlak tanpa tahapan",
+          "Benda mati menjadi unsur kejiwaan tanpa melalui perpaduan Purusa dan Pradhana",
+          "Planet dan bintang terlebih dahulu ada sebelum unsur halus seperti Citta dan Tri Guna"
+        ],
+        answer: "Sangat halus/gaib (niskala) berevolusi menjadi semakin kasar/nyata (sekala)",
+        explanation: "Penciptaan Bhuana Agung diawali dari kekuatan tapa Sang Hyang Widhi Wasa yang memunculkan Purusa dan Pradhana, lalu berevolusi dari unsur halus menuju unsur kasar (Panca Maha Bhuta)."
+      },
+      {
+        id: 3,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Dua kekuatan dasar yang muncul pada awal proses penciptaan Bhuana Agung melalui kekuatan tapa Brahman adalah...",
+        options: [
+          "Purusa dan Pradhana",
+          "Sukla dan Swanita",
+          "Bayu dan Sabda",
+          "Dharma dan Adharma"
+        ],
+        answer: "Purusa dan Pradhana",
+        explanation: "Melalui kekuatan tapa-Nya, Brahman memunculkan Purusa (unsur kejiwaan/kesadaran) dan Pradhana/Prakrti (unsur kebendaan/materi) yang saling berpadu dalam proses penciptaan."
+      },
+      {
+        id: 4,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Pertemuan Purusa dan Pradhana memunculkan zat yang sangat halus yang disebut Citta, yang kemudian dipengaruhi oleh kekuatan Tri Guna yaitu...",
+        options: [
+          "Sattwam, Rajas, dan Tamas",
+          "Akasa, Bayu, dan Teja",
+          "Sabda, Bayu, dan Idep",
+          "Utpeti, Stiti, dan Pralina"
+        ],
+        answer: "Sattwam, Rajas, dan Tamas",
+        explanation: "Citta yang dipengaruhi oleh Tri Guna (Sattwam, Rajas, dan Tamas) melahirkan unsur-unsur seperti Buddhi, Manah, dan Ahamkara dalam rangkaian evolusi alam."
+      },
+      {
+        id: 5,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Dalam tahapan penciptaan Bhuana Agung, unsur zat halus yang menjadi benih sebelum terbentuknya unsur zat yang lebih kasar (Panca Maha Bhuta) disebut...",
+        options: [
+          "Panca Tanmatra",
+          "Panca Karmendria",
+          "Panca Maya Kosa",
+          "Eka Pramana"
+        ],
+        answer: "Panca Tanmatra",
+        explanation: "Panca Tanmatra adalah lima unsur zat yang bersifat halus (sabda, sparsa, rupa, rasa, gandha) yang berevolusi menjadi lima unsur zat kasar yaitu Panca Maha Bhuta."
+      },
+      {
+        id: 6,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Kelima unsur Panca Maha Bhuta yang menyusun wujud fisik Bhuana Agung secara berurutan dari unsur paling halus/ruang hingga paling padat adalah...",
+        options: [
+          "Akasa, Bayu, Teja, Apah, dan Pertiwi",
+          "Pertiwi, Apah, Teja, Bayu, dan Akasa",
+          "Bayu, Akasa, Apah, Pertiwi, dan Teja",
+          "Teja, Apah, Pertiwi, Akasa, dan Bayu"
+        ],
+        answer: "Akasa, Bayu, Teja, Apah, dan Pertiwi",
+        explanation: "Panca Maha Bhuta terdiri dari Akasa (ruang/eter), Bayu (angin/udara), Teja (panas/cahaya), Apah (air/zat cair), dan Pertiwi (tanah/zat padat)."
+      },
+      {
+        id: 7,
+        topic: "Penciptaan Bhuana Agung",
+        question: "Apa yang terjadi pada unsur-unsur Bhuana Agung ketika tiba masa Pralaya menurut ajaran kosmologi Hindu?",
+        options: [
+          "Unsur-unsur alam kembali melebur menjadi bentuk yang sangat halus di bawah hukum Rta",
+          "Seluruh unsur Panca Maha Bhuta berubah menjadi makhluk Tri Pramana yang kekal",
+          "Panca Tanmatra mengeras menjadi lapisan tanah yang tidak dapat berubah lagi",
+          "Bhuana Alit terpisah dari hukum alam semesta secara permanen"
+        ],
+        answer: "Unsur-unsur alam kembali melebur menjadi bentuk yang sangat halus di bawah hukum Rta",
+        explanation: "Pada masa Pralaya, unsur-unsur yang sebelumnya berevolusi menjadi nyata kembali dilebur menjadi bentuk yang sangat halus sesuai hukum ketertiban alam (Rta)."
+      },
+
+      // ==================== B. EKA PRAMANA, DWI PRAMANA, DAN TRI PRAMANA (6 SOAL) ====================
+      {
+        id: 8,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Dalam ajaran Bhuana Alit, istilah 'Pramana' yang menjadi dasar pembagian makhluk Eka, Dwi, dan Tri Pramana berarti...",
+        options: [
+          "Kekuatan atau kemampuan hidup",
+          "Lapisan pembungkus badan halus",
+          "Alat indra pengenal objek",
+          "Unsur zat pembentuk tanah"
+        ],
+        answer: "Kekuatan atau kemampuan hidup",
+        explanation: "Pramana berarti kekuatan atau kemampuan hidup yang dikaruniakan Ida Sang Hyang Widhi Wasa kepada makhluk hidup di Bhuana Alit."
+      },
+      {
+        id: 9,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Makhluk hidup yang tergolong 'Eka Pramana' hanya memiliki satu kekuatan hidup, yaitu...",
+        options: [
+          "Bayu (tenaga atau kekuatan hidup)",
+          "Sabda (kemampuan bersuara)",
+          "Idep (kemampuan berpikir)",
+          "Buddhi (kebijaksanaan batin)"
+        ],
+        answer: "Bayu (tenaga atau kekuatan hidup)",
+        explanation: "Eka Pramana berarti memiliki satu kekuatan hidup, yakni Bayu (tenaga/daya hidup), seperti yang dimiliki oleh tumbuh-tumbuhan."
+      },
+      {
+        id: 10,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Kelompok makhluk hidup yang tergolong Eka Pramana dalam buku teks Pendidikan Agama Hindu adalah...",
+        options: [
+          "Tumbuh-tumbuhan (seperti trana, lata, taru, gulma, dan janggama)",
+          "Hewan menyusui dan hewan bertelur",
+          "Manusia yang memiliki akal budi sempurna",
+          "Makhluk bersel satu yang mampu bersuara"
+        ],
+        answer: "Tumbuh-tumbuhan (seperti trana, lata, taru, gulma, dan janggama)",
+        explanation: "Tumbuh-tumbuhan merupakan makhluk Eka Pramana karena hanya memiliki kekuatan bayu untuk tumbuh dan mempertahankan kehidupan."
+      },
+      {
+        id: 11,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Makhluk hidup yang tergolong 'Dwi Pramana' memiliki dua kekuatan hidup, yaitu...",
+        options: [
+          "Bayu dan Sabda",
+          "Sabda dan Idep",
+          "Bayu dan Idep",
+          "Manah dan Ahamkara"
+        ],
+        answer: "Bayu dan Sabda",
+        explanation: "Dwi Pramana berarti memiliki dua kekuatan, yaitu Bayu (tenaga/kekuatan hidup) dan Sabda (suara), yang dimiliki oleh kelompok binatang/hewan."
+      },
+      {
+        id: 12,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Kelompok makhluk hidup yang tergolong 'Tri Pramana' memiliki tiga kekuatan hidup lengkap, yaitu...",
+        options: [
+          "Bayu, Sabda, dan Idep",
+          "Sattwam, Rajas, dan Tamas",
+          "Atala, Vitala, dan Sutala",
+          "Asti, Mamsa, dan Rudhira"
+        ],
+        answer: "Bayu, Sabda, dan Idep",
+        explanation: "Tri Pramana adalah memiliki tiga kekuatan hidup berupa Bayu (tenaga), Sabda (suara), dan Idep (pikiran), yang menjadi ciri khas manusia."
+      },
+      {
+        id: 13,
+        topic: "Eka, Dwi & Tri Pramana",
+        question: "Perbedaan utama antara makhluk Dwi Pramana dan Tri Pramana terletak pada kepemilikan kekuatan...",
+        options: [
+          "Idep (pikiran) yang dimiliki oleh manusia sebagai makhluk Tri Pramana",
+          "Bayu (tenaga) yang hanya dimiliki oleh manusia",
+          "Sabda (suara) yang tidak dimiliki oleh hewan",
+          "Sthula Sarira yang hanya dimiliki oleh tumbuhan"
+        ],
+        answer: "Idep (pikiran) yang dimiliki oleh manusia sebagai makhluk Tri Pramana",
+        explanation: "Hewan memiliki Bayu dan Sabda (Dwi Pramana), sedangkan manusia memiliki ketiganya termasuk Idep (pikiran) sehingga disebut Tri Pramana."
+      },
+
+      // ==================== C. PANCA BUDINDRIA DAN PANCA KARMENDRIA (6 SOAL) ====================
+      {
+        id: 14,
+        topic: "Budindria & Karmendria",
+        question: "Dalam ajaran Dasendria pada Bhuana Alit, 'Panca Budindria' (Jnana Indriya) berfungsi sebagai...",
+        options: [
+          "Lima alat indra pengenal atau penerima rangsangan dari luar",
+          "Lima organ gerak atau alat pelaksana tindakan jasmani",
+          "Lima lapisan selubung halus pembungkus Atman",
+          "Lima unsur zat kasar pembentuk tubuh manusia"
+        ],
+        answer: "Lima alat indra pengenal atau penerima rangsangan dari luar",
+        explanation: "Panca Budindria adalah lima indra pengenal yang menangkap rangsangan seperti suara, rabaan, warna/rupa, rasa kecap, dan bau."
+      },
+      {
+        id: 15,
+        topic: "Budindria & Karmendria",
+        question: "Kelima bagian dari Panca Budindria yang tepat adalah...",
+        options: [
+          "Caksundriya (mata), Srotendriya (telinga), Ghranendriya (hidung), Jihwendriya (lidah), Twakindriya (kulit)",
+          "Panindriya (tangan), Padendriya (kaki), Garbhendriya (perut), Upasthendriya, Payuindriya",
+          "Sabda, Sparsa, Rupa, Rasa, dan Gandha",
+          "Annamaya, Pranamaya, Manomaya, Vijnanamaya, dan Anandamaya"
+        ],
+        answer: "Caksundriya (mata), Srotendriya (telinga), Ghranendriya (hidung), Jihwendriya (lidah), Twakindriya (kulit)",
+        explanation: "Panca Budindria terdiri atas Caksundriya (penglihatan/mata), Srotendriya (pendengaran/telinga), Ghranendriya (penciuman/hidung), Jihwendriya (pengecap/lidah), dan Twakindriya (peraba/kulit)."
+      },
+      {
+        id: 16,
+        topic: "Budindria & Karmendria",
+        question: "Indra pengenal yang berhubungan dengan kemampuan mendengar suara disebut...",
+        options: [
+          "Srotendriya",
+          "Caksundriya",
+          "Ghranendriya",
+          "Jihwendriya"
+        ],
+        answer: "Srotendriya",
+        explanation: "Srotendriya adalah indra pendengaran pada telinga yang menangkap rangsangan bunyi atau suara."
+      },
+      {
+        id: 17,
+        topic: "Budindria & Karmendria",
+        question: "Yang dimaksud dengan 'Panca Karmendria' pada diri manusia (Bhuana Alit) adalah...",
+        options: [
+          "Lima indra pelaksana atau alat bertindak/bergerak",
+          "Lima sifat luhur yang menuntun kesucian pikiran",
+          "Lima unsur benih halus sebelum zat kasar",
+          "Lima tingkatan alam kebahagiaan rohani"
+        ],
+        answer: "Lima indra pelaksana atau alat bertindak/bergerak",
+        explanation: "Panca Karmendria merupakan lima indra pelaksana (karya/tindakan) yang melengkapi Panca Budindria dalam kesatuan Dasendria."
+      },
+      {
+        id: 18,
+        topic: "Budindria & Karmendria",
+        question: "Bagian-bagian dari Panca Karmendria meliputi...",
+        options: [
+          "Panindriya (tangan), Padendriya (kaki), Garbhendriya (perut), Upasthendriya, dan Payuindriya",
+          "Caksundriya, Srotendriya, Ghranendriya, Jihwendriya, dan Twakindriya",
+          "Akasa, Bayu, Teja, Apah, dan Pertiwi",
+          "Asti, Mamsa, Rudhira, Twak, Snayu, dan Majja"
+        ],
+        answer: "Panindriya (tangan), Padendriya (kaki), Garbhendriya (perut), Upasthendriya, dan Payuindriya",
+        explanation: "Panca Karmendria terdiri dari Panindriya (tangan), Padendriya (kaki), Garbhendriya (perut), Upasthendriya/Bhagendriya (kelamin), dan Payuindriya (pelepasan/anus)."
+      },
+      {
+        id: 19,
+        topic: "Budindria & Karmendria",
+        question: "Dalam ajaran Hindu, pengendalian Panca Budindria dan Panca Karmendria sangat penting agar...",
+        options: [
+          "Perbuatan manusia selaras dengan Dharma dan tidak dikuasai hawa nafsu",
+          "Indra menjadi mati rasa sehingga tidak menerima pengalaman hidup",
+          "Manusia mengabaikan tanggung jawab sosial dan kewajiban yadnya",
+          "Tubuh fisik melepaskan seluruh unsur Panca Maha Bhuta sebelum waktunya"
+        ],
+        answer: "Perbuatan manusia selaras dengan Dharma dan tidak dikuasai hawa nafsu",
+        explanation: "Mengendalikan indra pengenal dan pelaksana membantu manusia bertindak secara sadar, bijaksana, dan sesuai ajaran Dharma."
+      },
+
+      // ==================== D. PANCA MAYA KOSA (5 SOAL) ====================
+      {
+        id: 20,
+        topic: "Panca Maya Kosa",
+        question: "Dalam ajaran Bhuana Alit, 'Panca Maya Kosa' merujuk pada...",
+        options: [
+          "Lima lapisan atau selubung badan manusia dari yang terluar hingga terdalam",
+          "Lima jenis upacara penyucian badan kasar setelah meninggal",
+          "Lima kekuatan utama yang menggerakkan peredaran planet",
+          "Lima sifat negatif dalam diri manusia yang harus dilebur"
+        ],
+        answer: "Lima lapisan atau selubung badan manusia dari yang terluar hingga terdalam",
+        explanation: "Panca Maya Kosa berarti lima lapisan pembungkus (kosa) pada diri manusia yang tersusun bertingkat dari lapisan luar menuju lapisan terdalam yang mendekati Atman."
+      },
+      {
+        id: 21,
+        topic: "Panca Maya Kosa",
+        question: "Urutan lima lapisan Panca Maya Kosa dari lapisan terluar hingga terdalam yang benar adalah...",
+        options: [
+          "Annamaya Kosa, Pranamaya Kosa, Manomaya Kosa, Vijnanamaya Kosa, Anandamaya Kosa",
+          "Anandamaya Kosa, Vijnanamaya Kosa, Manomaya Kosa, Pranamaya Kosa, Annamaya Kosa",
+          "Pranamaya Kosa, Annamaya Kosa, Vijnanamaya Kosa, Manomaya Kosa, Anandamaya Kosa",
+          "Manomaya Kosa, Pranamaya Kosa, Annamaya Kosa, Anandamaya Kosa, Vijnanamaya Kosa"
+        ],
+        answer: "Annamaya Kosa, Pranamaya Kosa, Manomaya Kosa, Vijnanamaya Kosa, Anandamaya Kosa",
+        explanation: "Kelima lapisan Panca Maya Kosa berturut-turut: 1. Annamaya Kosa, 2. Pranamaya Kosa, 3. Manomaya Kosa, 4. Vijnanamaya Kosa, dan 5. Anandamaya Kosa."
+      },
+      {
+        id: 22,
+        topic: "Panca Maya Kosa",
+        question: "Lapisan Panca Maya Kosa yang merupakan badan jasmani/kasar yang terbentuk dan tumbuh dari sari-sari makanan disebut...",
+        options: [
+          "Annamaya Kosa",
+          "Pranamaya Kosa",
+          "Manomaya Kosa",
+          "Anandamaya Kosa"
+        ],
+        answer: "Annamaya Kosa",
+        explanation: "Anna berarti makanan; Annamaya Kosa adalah lapisan terluar (badan kasar/sthula sarira) yang dibentuk dan dipelihara oleh makanan."
+      },
+      {
+        id: 23,
+        topic: "Panca Maya Kosa",
+        question: "Lapisan Panca Maya Kosa yang berkaitan dengan energi kehidupan/napas (prana) dan lapisan pikiran (manah) berturut-turut adalah...",
+        options: [
+          "Pranamaya Kosa dan Manomaya Kosa",
+          "Anandamaya Kosa dan Annamaya Kosa",
+          "Vijnanamaya Kosa dan Annamaya Kosa",
+          "Annamaya Kosa dan Anandamaya Kosa"
+        ],
+        answer: "Pranamaya Kosa dan Manomaya Kosa",
+        explanation: "Pranamaya Kosa adalah lapisan energi vital/napas (prana), sedangkan Manomaya Kosa adalah lapisan pikiran (manah)."
+      },
+      {
+        id: 24,
+        topic: "Panca Maya Kosa",
+        question: "Lapisan terdalam dalam Panca Maya Kosa yang menggambarkan kebahagiaan batin/rohani yang paling halus disebut...",
+        options: [
+          "Anandamaya Kosa",
+          "Pranamaya Kosa",
+          "Annamaya Kosa",
+          "Manomaya Kosa"
+        ],
+        answer: "Anandamaya Kosa",
+        explanation: "Ananda berarti kebahagiaan; Anandamaya Kosa adalah lapisan kelima (terdalam) di antara lima lapisan kosa sebelum kesadaran sejati/Atman."
+      },
+
+      // ==================== E. SAD KOSA (6 SOAL) ====================
+      {
+        id: 25,
+        topic: "Sad Kosa",
+        question: "Dalam ajaran Bhuana Alit, istilah 'Sad Kosa' berarti...",
+        options: [
+          "Enam lapisan pembungkus badan kasar (Sthula Sarira) manusia",
+          "Enam jenis indra pengenal pada manusia",
+          "Enam kekuatan hidup pada makhluk eka pramana",
+          "Enam tahapan penciptaan alam semesta"
+        ],
+        answer: "Enam lapisan pembungkus badan kasar (Sthula Sarira) manusia",
+        explanation: "Sad berarti enam dan Kosa berarti pembungkus; Sad Kosa merujuk pada enam lapisan pembungkus badan kasar manusia."
+      },
+      {
+        id: 26,
+        topic: "Sad Kosa",
+        question: "Enam unsur pembentuk 'Sad Kosa' yang benar adalah...",
+        options: [
+          "Asti, Mamsa, Rudhira, Twak, Snayu, dan Majja",
+          "Sabda, Sparsa, Rupa, Rasa, Gandha, dan Manah",
+          "Akasa, Bayu, Teja, Apah, Pertiwi, dan Citta",
+          "Sattwam, Rajas, Tamas, Dharma, Artha, dan Kama"
+        ],
+        answer: "Asti, Mamsa, Rudhira, Twak, Snayu, dan Majja",
+        explanation: "Sad Kosa terdiri dari enam pembungkus badan kasar: Asti (tulang), Mamsa (daging), Rudhira (darah), Twak (kulit), Snayu (urat/tendon), dan Majja (sumsum)."
+      },
+      {
+        id: 27,
+        topic: "Sad Kosa",
+        question: "Pada susunan Sad Kosa, istilah 'Asti' dan 'Mamsa' berturut-turut merujuk pada bagian tubuh...",
+        options: [
+          "Tulang dan daging",
+          "Darah dan kulit",
+          "Urat dan sumsum",
+          "Kulit dan tulang"
+        ],
+        answer: "Tulang dan daging",
+        explanation: "Dalam Sad Kosa, Asti berarti tulang dan Mamsa berarti daging."
+      },
+      {
+        id: 28,
+        topic: "Sad Kosa",
+        question: "Dalam susunan Sad Kosa, istilah 'Rudhira' dan 'Twak' berturut-turut merujuk pada...",
+        options: [
+          "Darah dan kulit",
+          "Sumsum dan tulang",
+          "Daging dan urat",
+          "Tulang dan darah"
+        ],
+        answer: "Darah dan kulit",
+        explanation: "Rudhira berarti darah dan Twak berarti kulit pada enam lapisan pembungkus badan kasar (Sad Kosa)."
+      },
+      {
+        id: 29,
+        topic: "Sad Kosa",
+        question: "Dalam susunan Sad Kosa, istilah 'Snayu' dan 'Majja' berturut-turut merujuk pada...",
+        options: [
+          "Urat/tendon dan sumsum",
+          "Kulit dan darah",
+          "Daging dan tulang",
+          "Darah dan sumsum"
+        ],
+        answer: "Urat/tendon dan sumsum",
+        explanation: "Snayu merujuk pada urat/serabut pengikat dan Majja merujuk pada sumsum di dalam bagian Sad Kosa."
+      },
+      {
+        id: 30,
+        topic: "Sad Kosa",
+        question: "Keterkaitan antara Panca Maya Kosa dan Sad Kosa pada diri manusia (Bhuana Alit) adalah...",
+        options: [
+          "Keduanya menggambarkan lapisan-lapisan pembentuk dan pembungkus diri manusia dari aspek jasmani hingga kejiwaan/kebahagiaan",
+          "Sad Kosa hanya dimiliki oleh tumbuhan, sedangkan Panca Maya Kosa hanya dimiliki oleh hewan",
+          "Panca Maya Kosa merupakan unsur alam semesta, sedangkan Sad Kosa adalah nama dewa penjaga arah",
+          "Keduanya tidak berhubungan dengan Bhuana Alit karena hanya berlaku saat Pralaya"
+        ],
+        answer: "Keduanya menggambarkan lapisan-lapisan pembentuk dan pembungkus diri manusia dari aspek jasmani hingga kejiwaan/kebahagiaan",
+        explanation: "Sad Kosa menjelaskan enam lapisan pembungkus badan kasar (Asti, Mamsa, Rudhira, Twak, Snayu, Majja), sedangkan Panca Maya Kosa menguraikan lima lapisan selubung manusia dari badan kasar hingga lapisan kebahagiaan terdalam."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * AUDIO ENGINE (Tone.js Synthesizer — aman untuk browser & toggleable)
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let enabled = true;
+      let initialized = false;
+
+      async function ensureAudio() {
+        if (!enabled || typeof Tone === "undefined") return false;
+        try {
+          if (!initialized) {
+            await Tone.start();
+            initialized = true;
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      async function playCorrect() {
+        if (!(await ensureAudio())) return;
+        try {
+          const synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.25 }
+          }).toDestination();
+          synth.volume.value = -8;
+          const now = Tone.now();
+          synth.triggerAttackRelease("C5", "16n", now);
+          synth.triggerAttackRelease("E5", "16n", now + 0.08);
+          synth.triggerAttackRelease("G5", "8n", now + 0.16);
+          setTimeout(() => synth.dispose(), 800);
+        } catch {
+          // Ignore audio errors gracefully
+        }
+      }
+
+      async function playWrong() {
+        if (!(await ensureAudio())) return;
+        try {
+          const synth = new Tone.Synth({
+            oscillator: { type: "sawtooth" },
+            envelope: { attack: 0.01, decay: 0.2, sustain: 0.02, release: 0.2 }
+          }).toDestination();
+          synth.volume.value = -12;
+          const now = Tone.now();
+          synth.triggerAttackRelease("A3", "16n", now);
+          synth.triggerAttackRelease("F3", "8n", now + 0.12);
+          setTimeout(() => synth.dispose(), 700);
+        } catch {
+          // Ignore audio errors gracefully
+        }
+      }
+
+      async function playTick(urgent = false) {
+        if (!(await ensureAudio())) return;
+        try {
+          const synth = new Tone.Synth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.002, decay: 0.04, sustain: 0, release: 0.04 }
+          }).toDestination();
+          synth.volume.value = urgent ? -10 : -20;
+          synth.triggerAttackRelease(urgent ? "A5" : "C5", "32n");
+          setTimeout(() => synth.dispose(), 200);
+        } catch {
+          // Ignore audio errors gracefully
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        return enabled;
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      return { playCorrect, playWrong, playTick, toggle, isEnabled };
+    })();
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & CONSTANTS
+     * =========================================================================
+     */
+    const QUESTION_TIME_LIMIT = 20;
+    const POINTS_PER_CORRECT = 100;
+    const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      screen: "landing", // 'landing' | 'identity' | 'quiz' | 'result' | 'review'
+      player: {
+        name: "",
+        grade: "",
+        school: ""
+      },
+      questions: [],       // 30 shuffled questions with shuffled options
+      currentIndex: 0,
+      score: 0,
+      timeLeft: QUESTION_TIME_LIMIT,
+      timerId: null,
+      answeredCurrent: false,
+      totalElapsedSeconds: 0,
+      records: []          // { questionObj, chosenOption, correctOption, status: 'correct'|'wrong'|'unanswered', timeSpent }
+    };
+
+    // DOM Element References
+    const el = {
+      screens: {
+        landing: document.getElementById("screenLanding"),
+        identity: document.getElementById("screenIdentity"),
+        quiz: document.getElementById("screenQuiz"),
+        result: document.getElementById("screenResult"),
+        review: document.getElementById("screenReview")
+      },
+      toastBanner: document.getElementById("toastBanner"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastClose: document.getElementById("toastClose"),
+      btnHomeQuick: document.getElementById("btnHomeQuick"),
+      btnSoundToggle: document.getElementById("btnSoundToggle"),
+      soundIcon: document.getElementById("soundIcon"),
+      soundLabel: document.getElementById("soundLabel"),
+
+      // Landing
+      btnGoIdentity: document.getElementById("btnGoIdentity"),
+
+      // Identity
+      identityForm: document.getElementById("identityForm"),
+      inputNama: document.getElementById("inputNama"),
+      inputKelas: document.getElementById("inputKelas"),
+      inputSekolah: document.getElementById("inputSekolah"),
+      btnStartQuiz: document.getElementById("btnStartQuiz"),
+      btnBackToLanding: document.getElementById("btnBackToLanding"),
+
+      // Quiz
+      qNumber: document.getElementById("qNumber"),
+      qScore: document.getElementById("qScore"),
+      timerBadge: document.getElementById("timerBadge"),
+      qTimer: document.getElementById("qTimer"),
+      qProgressBar: document.getElementById("qProgressBar"),
+      qTopicTag: document.getElementById("qTopicTag"),
+      qPlayerMini: document.getElementById("qPlayerMini"),
+      questionCard: document.getElementById("questionCard"),
+      qText: document.getElementById("qText"),
+      optionsContainer: document.getElementById("optionsContainer"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackPoints: document.getElementById("feedbackPoints"),
+      feedbackExplanation: document.getElementById("feedbackExplanation"),
+      btnNextQuestion: document.getElementById("btnNextQuestion"),
+      btnNextLabel: document.getElementById("btnNextLabel"),
+
+      // Result
+      resIdentity: document.getElementById("resIdentity"),
+      resScore: document.getElementById("resScore"),
+      resPercentBadge: document.getElementById("resPercentBadge"),
+      resPredikatBadge: document.getElementById("resPredikatBadge"),
+      resCorrect: document.getElementById("resCorrect"),
+      resWrong: document.getElementById("resWrong"),
+      resUnanswered: document.getElementById("resUnanswered"),
+      resTime: document.getElementById("resTime"),
+      btnViewReview: document.getElementById("btnViewReview"),
+      btnReplay: document.getElementById("btnReplay"),
+      btnMainMenu: document.getElementById("btnMainMenu"),
+
+      // Review
+      reviewList: document.getElementById("reviewList"),
+      btnBackToResult: document.getElementById("btnBackToResult"),
+      btnReviewReplay: document.getElementById("btnReviewReplay"),
+      btnReviewHome: document.getElementById("btnReviewHome")
+    };
+
+    /**
+     * =========================================================================
+     * UTILITY FUNCTIONS
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(message, type = "warn") {
+      el.toastBanner.classList.remove(
+        "hidden",
+        "bg-rose-500/20", "border-rose-400/40", "text-rose-100",
+        "bg-amber-500/20", "border-amber-400/40", "text-amber-100",
+        "bg-emerald-500/20", "border-emerald-400/40", "text-emerald-100"
+      );
+
+      if (type === "error") {
+        el.toastBanner.classList.add("bg-rose-500/20", "border-rose-400/40", "text-rose-100");
+      } else if (type === "success") {
+        el.toastBanner.classList.add("bg-emerald-500/20", "border-emerald-400/40", "text-emerald-100");
+      } else {
+        el.toastBanner.classList.add("bg-amber-500/20", "border-amber-400/40", "text-amber-100");
+      }
+
+      el.toastMessage.textContent = message;
+    }
+
+    function hideToast() {
+      el.toastBanner.classList.add("hidden");
+    }
+
+    function navigateTo(targetScreen) {
+      stopTimer();
+      hideToast();
+      state.screen = targetScreen;
+
+      Object.entries(el.screens).forEach(([key, sec]) => {
+        if (key === targetScreen) {
+          sec.classList.remove("hidden");
+          sec.classList.remove("screen-enter");
+          void sec.offsetWidth; // trigger reflow
+          sec.classList.add("screen-enter");
+        } else {
+          sec.classList.add("hidden");
+          sec.classList.remove("screen-enter");
+        }
+      });
+    }
+
+    function formatDuration(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getPredikat(percentage) {
+      if (percentage >= 90) return { label: "Sangat Unggul", cls: "bg-emerald-400/20 border-emerald-300/45 text-emerald-200" };
+      if (percentage >= 80) return { label: "Unggul", cls: "bg-sky-400/20 border-sky-300/45 text-sky-200" };
+      if (percentage >= 70) return { label: "Baik", cls: "bg-amber-400/20 border-amber-300/45 text-amber-200" };
+      if (percentage >= 60) return { label: "Cukup", cls: "bg-orange-400/20 border-orange-300/45 text-orange-200" };
+      return { label: "Perlu Belajar Lagi", cls: "bg-rose-400/20 border-rose-300/45 text-rose-200" };
+    }
+
+    function createStarfield() {
+      const container = document.getElementById("cosmicBackdrop");
+      if (!container) return;
+      const starCount = 48;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        const size = (Math.random() * 2.2 + 0.8).toFixed(1);
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.setProperty("--dur", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+        star.style.setProperty("--op", `${(Math.random() * 0.55 + 0.2).toFixed(2)}`);
+        star.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
+        container.appendChild(star);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * QUIZ FLOW & TIMER LOGIC
+     * =========================================================================
+     */
+    function prepareSessionQuestions() {
+      // Ensure 30 unique questions and randomize question order + option order each game
+      const uniqueMap = new Map();
+      for (const q of QUESTION_BANK) {
+        if (!uniqueMap.has(q.id)) {
+          uniqueMap.set(q.id, q);
+        }
+      }
+      const uniqueList = Array.from(uniqueMap.values()).slice(0, 30);
+      return shuffleArray(uniqueList).map((q) => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options)
+      }));
+    }
+
+    function startNewQuizSession() {
+      state.questions = prepareSessionQuestions();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.totalElapsedSeconds = 0;
+      state.records = [];
+      state.answeredCurrent = false;
+
+      el.qPlayerMini.textContent = `${state.player.name} • ${state.player.grade}`;
+      navigateTo("quiz");
+      renderQuestion(0);
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timeLeft = QUESTION_TIME_LIMIT;
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (state.answeredCurrent) {
+          stopTimer();
+          return;
+        }
+
+        state.timeLeft -= 1;
+        state.totalElapsedSeconds += 1;
+
+        if (state.timeLeft > 0) {
+          updateTimerUI();
+          if (state.timeLeft <= 5) {
+            SoundFX.playTick(true);
+          }
+        } else {
+          state.timeLeft = 0;
+          updateTimerUI();
+          stopTimer();
+          handleTimeExpired();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      el.qTimer.textContent = String(state.timeLeft);
+      el.timerBadge.classList.remove(
+        "bg-sky-500/20", "border-sky-400/40", "text-sky-200",
+        "bg-rose-500/25", "border-rose-400/60", "text-rose-200", "urgent-timer"
+      );
+
+      if (state.timeLeft <= 5) {
+        el.timerBadge.classList.add("bg-rose-500/25", "border-rose-400/60", "text-rose-200", "urgent-timer");
+      } else {
+        el.timerBadge.classList.add("bg-sky-500/20", "border-sky-400/40", "text-sky-200");
+      }
+    }
+
+    const OPTION_STYLES = [
+      { badge: "bg-sky-400/20 text-sky-200 border-sky-400/40", card: "bg-sky-500/10 border-sky-400/25 hover:border-sky-300/60" },
+      { badge: "bg-purple-400/20 text-purple-200 border-purple-400/40", card: "bg-purple-500/10 border-purple-400/25 hover:border-purple-300/60" },
+      { badge: "bg-amber-400/20 text-amber-200 border-amber-400/40", card: "bg-amber-500/10 border-amber-400/25 hover:border-amber-300/60" },
+      { badge: "bg-orange-400/20 text-orange-200 border-orange-400/40", card: "bg-orange-500/10 border-orange-400/25 hover:border-orange-300/60" }
+    ];
+
+    function renderQuestion(index) {
+      const q = state.questions[index];
+      state.answeredCurrent = false;
+
+      el.qNumber.textContent = String(index + 1);
+      el.qScore.textContent = state.score.toLocaleString("id-ID");
+      el.qTopicTag.textContent = q.topic;
+      el.qText.textContent = q.question;
+
+      const progressPct = ((index + 1) / state.questions.length) * 100;
+      el.qProgressBar.style.width = `${progressPct}%`;
+
+      el.questionCard.classList.remove("anim-correct", "anim-wrong");
+      el.feedbackBox.classList.add("hidden");
+
+      el.optionsContainer.innerHTML = "";
+      q.shuffledOptions.forEach((optText, idx) => {
+        const styleSet = OPTION_STYLES[idx % OPTION_STYLES.length];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.option = optText;
+        btn.className = `option-btn w-full text-left p-3 rounded-2xl border ${styleSet.card} flex items-center gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300/60`;
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = `w-7 h-7 rounded-xl border ${styleSet.badge} font-extrabold text-xs flex items-center justify-center shrink-0`;
+        letterSpan.textContent = OPTION_LETTERS[idx];
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text-xs sm:text-sm font-medium text-slate-100 leading-snug";
+        textSpan.textContent = optText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+        btn.addEventListener("click", () => handleSelectOption(optText, btn));
+        el.optionsContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function lockOptionsAndHighlight(selectedOption, status) {
+      const q = state.questions[state.currentIndex];
+      const buttons = el.optionsContainer.querySelectorAll("button.option-btn");
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("cursor-pointer");
+        const val = btn.dataset.option;
+
+        if (val === q.answer) {
+          btn.classList.remove("bg-sky-500/10", "bg-purple-500/10", "bg-amber-500/10", "bg-orange-500/10", "border-sky-400/25", "border-purple-400/25", "border-amber-400/25", "border-orange-400/25");
+          btn.classList.add("bg-emerald-500/25", "border-emerald-400", "ring-1", "ring-emerald-300/60");
+        } else if (status === "wrong" && val === selectedOption) {
+          btn.classList.remove("bg-sky-500/10", "bg-purple-500/10", "bg-amber-500/10", "bg-orange-500/10");
+          btn.classList.add("bg-rose-500/25", "border-rose-400");
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+    }
+
+    function showFeedbackPanel(status, explanation) {
+      const q = state.questions[state.currentIndex];
+      const isLast = state.currentIndex === state.questions.length - 1;
+
+      el.feedbackBox.classList.remove(
+        "hidden",
+        "bg-emerald-500/15", "border-emerald-400/40",
+        "bg-rose-500/15", "border-rose-400/40",
+        "bg-slate-500/20", "border-slate-400/40"
+      );
+      el.feedbackPoints.classList.remove(
+        "bg-emerald-400/25", "text-emerald-200",
+        "bg-rose-400/25", "text-rose-200",
+        "bg-slate-400/25", "text-slate-200"
+      );
+
+      if (status === "correct") {
+        el.feedbackBox.classList.add("bg-emerald-500/15", "border-emerald-400/40");
+        el.feedbackTitle.className = "text-xs sm:text-sm font-extrabold text-emerald-300";
+        el.feedbackTitle.textContent = "✓ Jawaban Benar!";
+        el.feedbackPoints.classList.add("bg-emerald-400/25", "text-emerald-200");
+        el.feedbackPoints.textContent = `+${POINTS_PER_CORRECT} Poin`;
+        el.questionCard.classList.add("anim-correct");
+        SoundFX.playCorrect();
+      } else if (status === "wrong") {
+        el.feedbackBox.classList.add("bg-rose-500/15", "border-rose-400/40");
+        el.feedbackTitle.className = "text-xs sm:text-sm font-extrabold text-rose-300";
+        el.feedbackTitle.textContent = "✕ Jawaban Kurang Tepat";
+        el.feedbackPoints.classList.add("bg-rose-400/25", "text-rose-200");
+        el.feedbackPoints.textContent = "+0 Poin";
+        el.questionCard.classList.add("anim-wrong");
+        SoundFX.playWrong();
+      } else {
+        el.feedbackBox.classList.add("bg-slate-500/20", "border-slate-400/40");
+        el.feedbackTitle.className = "text-xs sm:text-sm font-extrabold text-slate-200";
+        el.feedbackTitle.textContent = "⌛ Waktu Habis (Tidak Dijawab)";
+        el.feedbackPoints.classList.add("bg-slate-400/25", "text-slate-200");
+        el.feedbackPoints.textContent = "+0 Poin";
+        SoundFX.playWrong();
+      }
+
+      el.feedbackExplanation.textContent = `Kunci: ${q.answer}. ${explanation}`;
+      el.btnNextLabel.textContent = isLast ? "LIHAT HASIL AKHIR" : "LANJUT";
+      el.feedbackBox.classList.remove("hidden");
+    }
+
+    function handleSelectOption(selectedOption) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      stopTimer();
+
+      const q = state.questions[state.currentIndex];
+      const timeSpent = QUESTION_TIME_LIMIT - state.timeLeft;
+      const isCorrect = selectedOption === q.answer;
+      const status = isCorrect ? "correct" : "wrong";
+
+      if (isCorrect) {
+        state.score += POINTS_PER_CORRECT;
+        el.qScore.textContent = state.score.toLocaleString("id-ID");
+      }
+
+      state.records.push({
+        questionObj: q,
+        chosenOption: selectedOption,
+        correctOption: q.answer,
+        status,
+        timeSpent
+      });
+
+      lockOptionsAndHighlight(selectedOption, status);
+      showFeedbackPanel(status, q.explanation);
+    }
+
+    function handleTimeExpired() {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const q = state.questions[state.currentIndex];
+      state.records.push({
+        questionObj: q,
+        chosenOption: null,
+        correctOption: q.answer,
+        status: "unanswered",
+        timeSpent: QUESTION_TIME_LIMIT
+      });
+
+      lockOptionsAndHighlight(null, "unanswered");
+      showFeedbackPanel("unanswered", q.explanation);
+    }
+
+    function handleNextQuestion() {
+      if (!state.answeredCurrent) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion(state.currentIndex);
+      } else {
+        renderResultScreen();
+        navigateTo("result");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RESULT & REVIEW RENDERING
+     * =========================================================================
+     */
+    function renderResultScreen() {
+      const totalQuestions = state.questions.length;
+      const correctCount = state.records.filter((r) => r.status === "correct").length;
+      const wrongCount = state.records.filter((r) => r.status === "wrong").length;
+      const unansweredCount = state.records.filter((r) => r.status === "unanswered").length;
+
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const predikat = getPredikat(percentage);
+
+      el.resIdentity.textContent = `${state.player.name} • ${state.player.grade} • ${state.player.school}`;
+      el.resScore.textContent = state.score.toLocaleString("id-ID");
+      el.resPercentBadge.textContent = `${percentage}%`;
+      el.resPredikatBadge.textContent = predikat.label;
+
+      el.resPredikatBadge.className = `px-3 py-1 rounded-full border text-xs font-extrabold ${predikat.cls}`;
+      el.resCorrect.textContent = String(correctCount);
+      el.resWrong.textContent = String(wrongCount);
+      el.resUnanswered.textContent = String(unansweredCount);
+      el.resTime.textContent = formatDuration(state.totalElapsedSeconds);
+    }
+
+    function renderReviewScreen() {
+      el.reviewList.innerHTML = "";
+
+      state.records.forEach((rec, idx) => {
+        const card = document.createElement("article");
+        let badgeText = "";
+        let badgeStyle = "";
+        let borderStyle = "";
+
+        if (rec.status === "correct") {
+          badgeText = "Benar (+100)";
+          badgeStyle = "bg-emerald-500/20 text-emerald-200 border-emerald-400/40";
+          borderStyle = "border-emerald-400/35 bg-emerald-950/20";
+        } else if (rec.status === "wrong") {
+          badgeText = "Salah (0)";
+          badgeStyle = "bg-rose-500/20 text-rose-200 border-rose-400/40";
+          borderStyle = "border-rose-400/35 bg-rose-950/20";
+        } else {
+          badgeText = "Tidak Dijawab (0)";
+          badgeStyle = "bg-slate-500/25 text-slate-200 border-slate-400/40";
+          borderStyle = "border-slate-400/30 bg-slate-900/45";
+        }
+
+        card.className = `rounded-2xl border ${borderStyle} p-3.5 space-y-2.5`;
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex items-center justify-between gap-2";
+        topRow.innerHTML = `
+          <span class="text-[11px] font-bold text-amber-300">No. ${idx + 1} • ${rec.questionObj.topic}</span>
+          <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${badgeStyle}">${badgeText}</span>
+        `;
+
+        const qEl = document.createElement("p");
+        qEl.className = "text-xs sm:text-sm font-semibold text-white leading-snug";
+        qEl.textContent = rec.questionObj.question;
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "space-y-1.5";
+
+        rec.questionObj.shuffledOptions.forEach((opt, optIdx) => {
+          const isCorrectOpt = opt === rec.correctOption;
+          const isChosenOpt = opt === rec.chosenOption;
+
+          let rowClass = "bg-white/5 border-white/10 text-slate-300";
+          let tag = "";
+
+          if (isCorrectOpt) {
+            rowClass = "bg-emerald-500/20 border-emerald-400/50 text-emerald-100 font-semibold";
+            tag = "✓ Kunci";
+          } else if (isChosenOpt && !isCorrectOpt) {
+            rowClass = "bg-rose-500/20 border-rose-400/50 text-rose-100";
+            tag = "✕ Pilihanmu";
+          }
+
+          const optRow = document.createElement("div");
+          optRow.className = `px-2.5 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${rowClass}`;
+          optRow.innerHTML = `
+            <span class="leading-snug"><strong class="mr-1.5">${OPTION_LETTERS[optIdx]}.</strong>${opt}</span>
+            ${tag ? `<span class="text-[10px] font-bold shrink-0 opacity-90">${tag}</span>` : ""}
+          `;
+          optsWrap.appendChild(optRow);
+        });
+
+        const answerSummary = document.createElement("div");
+        answerSummary.className = "text-[11px] text-slate-300 pt-1 border-t border-white/10 space-y-1";
+        const playerAnswerLabel = rec.chosenOption ? rec.chosenOption : "Tidak dijawab (waktu habis)";
+        answerSummary.innerHTML = `
+          <div><span class="text-slate-400">Jawaban Kamu:</span> <strong class="text-white">${playerAnswerLabel}</strong></div>
+          <div><span class="text-slate-400">Kunci Jawaban:</span> <strong class="text-emerald-300">${rec.correctOption}</strong></div>
+          <p class="text-slate-200/95 leading-relaxed pt-0.5"><strong class="text-amber-300">Pembahasan:</strong> ${rec.questionObj.explanation}</p>
+        `;
+
+        card.appendChild(topRow);
+        card.appendChild(qEl);
+        card.appendChild(optsWrap);
+        card.appendChild(answerSummary);
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindEvents() {
+      createStarfield();
+
+      el.toastClose.addEventListener("click", hideToast);
+
+      el.btnSoundToggle.addEventListener("click", () => {
+        const active = SoundFX.toggle();
+        el.soundIcon.textContent = active ? "🔊" : "🔇";
+        showToast(active ? "Efek suara diaktifkan." : "Efek suara dimatikan.", "success");
+      });
+
+      el.btnHomeQuick.addEventListener("click", () => {
+        if (state.screen === "quiz" && !state.answeredCurrent) {
+          showToast("Selesaikan soal ini atau tunggu waktu habis untuk melihat hasil.", "warn");
+          return;
+        }
+        navigateTo("landing");
+      });
+
+      el.btnGoIdentity.addEventListener("click", () => {
+        navigateTo("identity");
+        setTimeout(() => el.inputNama.focus(), 80);
+      });
+
+      el.btnBackToLanding.addEventListener("click", () => {
+        navigateTo("landing");
+      });
+
+      const submitIdentity = () => {
+        const nama = el.inputNama.value.trim();
+        const kelas = el.inputKelas.value.trim();
+        const sekolah = el.inputSekolah.value.trim();
+
+        if (!nama) {
+          showToast("Mohon isi Nama Lengkap terlebih dahulu.", "error");
+          el.inputNama.focus();
+          return;
+        }
+        if (!kelas) {
+          showToast("Mohon isi Kelas terlebih dahulu.", "error");
+          el.inputKelas.focus();
+          return;
+        }
+        if (!sekolah) {
+          showToast("Mohon isi Asal Sekolah terlebih dahulu.", "error");
+          el.inputSekolah.focus();
+          return;
+        }
+
+        state.player = { name: nama, grade: kelas, school: sekolah };
+        startNewQuizSession();
+      };
+
+      el.btnStartQuiz.addEventListener("click", submitIdentity);
+      el.identityForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitIdentity();
+      });
+
+      el.btnNextQuestion.addEventListener("click", handleNextQuestion);
+
+      el.btnViewReview.addEventListener("click", () => {
+        renderReviewScreen();
+        navigateTo("review");
+      });
+
+      el.btnReplay.addEventListener("click", () => {
+        startNewQuizSession();
+      });
+
+      el.btnMainMenu.addEventListener("click", () => {
+        navigateTo("landing");
+      });
+
+      el.btnBackToResult.addEventListener("click", () => {
+        renderResultScreen();
+        navigateTo("result");
+      });
+
+      el.btnReviewReplay.addEventListener("click", () => {
+        startNewQuizSession();
+      });
+
+      el.btnReviewHome.addEventListener("click", () => {
+        navigateTo("landing");
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", bindEvents);
+  </script>
+</body>
+</html>
